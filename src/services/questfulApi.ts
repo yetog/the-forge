@@ -3,7 +3,11 @@
  * Fetches gamification data for The Forge Hub
  */
 
+import { getForgeUserId } from './forgeUser';
+
 const API_BASE = '/questful/api/api';
+
+const getUserIdParam = () => `user_id=${encodeURIComponent(getForgeUserId())}`;
 
 export interface ForgeStats {
   user_id: string;
@@ -58,15 +62,9 @@ export interface UserProfile {
 }
 
 class QuestfulApi {
-  private userId: string = 'default';
-
-  setUserId(userId: string) {
-    this.userId = userId;
-  }
-
   async getStats(): Promise<ForgeStats | null> {
     try {
-      const response = await fetch(`${API_BASE}/stats?user_id=${this.userId}`);
+      const response = await fetch(`${API_BASE}/stats?${getUserIdParam()}`);
       if (!response.ok) throw new Error('Failed to fetch stats');
       return await response.json();
     } catch (error) {
@@ -77,7 +75,7 @@ class QuestfulApi {
 
   async getProfile(): Promise<UserProfile | null> {
     try {
-      const response = await fetch(`${API_BASE}/profile?user_id=${this.userId}`);
+      const response = await fetch(`${API_BASE}/profile?${getUserIdParam()}`);
       if (!response.ok) throw new Error('Failed to fetch profile');
       return await response.json();
     } catch (error) {
@@ -88,7 +86,7 @@ class QuestfulApi {
 
   async getDailyQuests(): Promise<DailyQuestsResponse | null> {
     try {
-      const response = await fetch(`${API_BASE}/daily?user_id=${this.userId}`);
+      const response = await fetch(`${API_BASE}/daily?${getUserIdParam()}`);
       if (!response.ok) throw new Error('Failed to fetch daily quests');
       return await response.json();
     } catch (error) {
@@ -99,7 +97,7 @@ class QuestfulApi {
 
   async recordEvent(app: string, action: string, metadata?: Record<string, unknown>) {
     try {
-      const response = await fetch(`${API_BASE}/xp/event?user_id=${this.userId}`, {
+      const response = await fetch(`${API_BASE}/xp/event?${getUserIdParam()}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ app, action, metadata }),
