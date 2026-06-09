@@ -1,6 +1,11 @@
 import { Flame } from 'lucide-react'
 
-export function Header() {
+interface HeaderProps {
+  level?: number
+  xp?: number
+}
+
+export function Header({ level = 1, xp = 0 }: HeaderProps) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 glass">
       <div className="max-w-7xl mx-auto px-6 py-4">
@@ -27,11 +32,11 @@ export function Header() {
           <div className="hidden sm:flex items-center gap-4">
             <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-elevated border border-surface-border">
               <span className="text-xs text-foreground-muted">Level</span>
-              <span className="font-display text-lg text-primary">7</span>
+              <span className="font-display text-lg text-primary">{level}</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-elevated border border-surface-border">
               <span className="text-xs text-foreground-muted">XP</span>
-              <span className="font-display text-lg text-accent">2,450</span>
+              <span className="font-display text-lg text-accent">{xp.toLocaleString()}</span>
             </div>
           </div>
         </div>

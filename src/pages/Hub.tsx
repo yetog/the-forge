@@ -1,64 +1,66 @@
 import { motion } from 'framer-motion'
-import { Brain, Dumbbell, Leaf, PenTool, Flame } from 'lucide-react'
+import { Brain, Dumbbell, Leaf, PenTool, Flame, Loader2 } from 'lucide-react'
 import { PillarCard } from '../components/PillarCard'
 import { QuestfulStats } from '../components/QuestfulStats'
+import { DailyQuests } from '../components/DailyQuests'
+import { useForgeStats } from '../hooks/useForgeStats'
 
 const pillars = [
   {
     title: 'Zen ToT',
     subtitle: 'MIND',
+    appKey: 'zen-tot',
     description: 'Capture thoughts, build knowledge, and organize your ideas with AI-powered note-taking and tree of thought methodology.',
     icon: Brain,
     color: 'mind',
     gradient: 'bg-gradient-to-br from-mind/10 to-transparent',
     href: '/zen-tot/',
-    stats: [
-      { label: 'Notes', value: '47' },
-      { label: 'Ideas', value: '156' },
-    ],
   },
   {
     title: 'Forge Fit',
     subtitle: 'BODY',
+    appKey: 'forge-fit',
     description: 'Track workouts, monitor progress, and build your ideal physique with intelligent fitness tracking and guidance.',
     icon: Dumbbell,
     color: 'body',
     gradient: 'bg-gradient-to-br from-body/10 to-transparent',
     href: '/forge-fit/',
-    stats: [
-      { label: 'Workouts', value: '23' },
-      { label: 'Streak', value: '7 days' },
-    ],
   },
   {
     title: 'Zen Reset',
     subtitle: 'SPIRIT',
+    appKey: 'zen-reset',
     description: 'Find calm through guided meditation, breathing exercises, and mindfulness practices for inner peace.',
     icon: Leaf,
     color: 'spirit',
     gradient: 'bg-gradient-to-br from-spirit/10 to-transparent',
     href: '/zen-reset/',
-    stats: [
-      { label: 'Sessions', value: '89' },
-      { label: 'Minutes', value: '1.2k' },
-    ],
   },
   {
     title: 'FineLine',
     subtitle: 'REFLECT',
+    appKey: 'fineline',
     description: 'Journal your journey, track your moods, and gain insights into your personal growth over time.',
     icon: PenTool,
     color: 'reflect',
     gradient: 'bg-gradient-to-br from-reflect/10 to-transparent',
     href: '/fineline/',
-    stats: [
-      { label: 'Entries', value: '112' },
-      { label: 'Reflections', value: '34' },
-    ],
   },
 ]
 
 export function Hub() {
+  const { stats, dailyQuests, loading, error } = useForgeStats()
+
+  // Build pillar stats from API data
+  const getPillarStats = (appKey: string) => {
+    const appStats = stats?.app_summaries?.[appKey]
+    if (!appStats) return undefined
+    return [
+      { label: 'Events', value: appStats.events.toString() },
+      { label: 'XP', value: appStats.xp.toLocaleString() },
+    ]
+  }
+
   return (
     <div className="min-h-screen pt-24 pb-16 px-6">
       <div className="max-w-7xl mx-auto">
@@ -95,80 +97,63 @@ export function Hub() {
           </p>
         </motion.div>
 
-        {/* Main Content Grid */}
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Pillar Cards */}
-          <div className="lg:col-span-2 grid sm:grid-cols-2 gap-6">
-            {pillars.map((pillar, index) => (
-              <motion.div
-                key={pillar.title}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 * (index + 1) }}
-              >
-                <PillarCard {...pillar} />
-              </motion.div>
-            ))}
+        {/* Loading State */}
+        {loading && (
+          <div className="flex justify-center items-center py-12">
+            <Loader2 className="w-8 h-8 text-primary animate-spin" />
           </div>
+        )}
 
-          {/* Sidebar - Questful Stats */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-          >
-            <QuestfulStats
-              level={7}
-              xp={2450}
-              xpToNext={3000}
-              streak={14}
-              completedToday={5}
-            />
+        {/* Error State */}
+        {error && (
+          <div className="text-center py-8 text-foreground-muted">
+            <p>Unable to load stats. Please try again later.</p>
+          </div>
+        )}
 
-            {/* Daily Focus */}
-            <div className="mt-6 glass rounded-2xl p-6">
-              <h4 className="font-display text-lg font-semibold text-foreground mb-4">
-                Today's Focus
-              </h4>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-elevated border border-surface-border">
-                  <div className="w-8 h-8 rounded-lg bg-mind/20 flex items-center justify-center">
-                    <Brain className="w-4 h-4 text-mind" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm text-foreground">Morning reflection</p>
-                    <p className="text-xs text-foreground-muted">+50 XP</p>
-                  </div>
-                  <div className="w-5 h-5 rounded-full border-2 border-primary" />
-                </div>
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-elevated border border-surface-border">
-                  <div className="w-8 h-8 rounded-lg bg-body/20 flex items-center justify-center">
-                    <Dumbbell className="w-4 h-4 text-body" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm text-foreground">Complete workout</p>
-                    <p className="text-xs text-foreground-muted">+100 XP</p>
-                  </div>
-                  <div className="w-5 h-5 rounded-full border-2 border-primary" />
-                </div>
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-elevated border border-surface-border opacity-60">
-                  <div className="w-8 h-8 rounded-lg bg-spirit/20 flex items-center justify-center">
-                    <Leaf className="w-4 h-4 text-spirit" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm text-foreground line-through">10min meditation</p>
-                    <p className="text-xs text-foreground-muted">+30 XP</p>
-                  </div>
-                  <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                    <svg className="w-3 h-3 text-background" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
+        {/* Main Content Grid */}
+        {!loading && (
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* Pillar Cards */}
+            <div className="lg:col-span-2 grid sm:grid-cols-2 gap-6">
+              {pillars.map((pillar, index) => (
+                <motion.div
+                  key={pillar.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.1 * (index + 1) }}
+                >
+                  <PillarCard
+                    {...pillar}
+                    stats={getPillarStats(pillar.appKey)}
+                  />
+                </motion.div>
+              ))}
             </div>
-          </motion.div>
-        </div>
+
+            {/* Sidebar - Questful Stats */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.5 }}
+            >
+              <QuestfulStats
+                level={stats?.level ?? 1}
+                xp={stats?.total_xp ?? 0}
+                xpToNext={stats?.xp_to_next ?? 100}
+                streak={stats?.streak_days ?? 0}
+                completedToday={stats?.completed_today ?? 0}
+              />
+
+              {/* Daily Quests */}
+              {dailyQuests && (
+                <div className="mt-6">
+                  <DailyQuests quests={dailyQuests.quests} />
+                </div>
+              )}
+            </motion.div>
+          </div>
+        )}
 
         {/* Bottom Quote */}
         <motion.div
